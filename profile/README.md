@@ -1,5 +1,7 @@
 <div align="center">
 
+**English** · [简体中文](https://github.com/siren-observer/.github/blob/main/profile/README.zh-CN.md)
+
 # Siren
 
 **Correlation and notification, with evidence you can inspect.**
