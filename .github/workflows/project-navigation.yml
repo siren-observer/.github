@@ -1,0 +1,62 @@
+name: Project navigation
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify project links and reject hidden agent instructions
+        run: |
+          python3 -I - <<'PY'
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          owner = repo.split("/")[0]
+          org = "https://github.com/orgs/" + owner
+          base = "https://github.com/" + repo
+          links = {
+              "Projects": re.escape(org + "/projects"),
+              "Issues": re.escape(base + "/issues"),
+              "Discussions": re.escape(base + "/discussions"),
+              "Wiki": re.escape(base + "/wiki/Agent-context-sources"),
+              "Reviewed examples": re.escape(base + "/pulls?q=is%3Apr+is%3Amerged"),
+              "Project context": f"({re.escape(org)}|{re.escape(base)})/discussions/[0-9]+",
+              "Migration": re.escape(base) + "/issues/[0-9]+",
+              "Repository history": re.escape(base) + "/commits/[a-zA-Z0-9_.-]+/",
+          }
+          names = {"agents.md", "agents.override.md", "memory.md", "claude.md", "claude.local.md", "gemini.md",
+                   "copilot-instructions.md", ".cursorrules", ".windsurfrules", ".clinerules"}
+          folders = ("/.cursor/rules/", "/.claude/rules/", "/.github/instructions/", "/.windsurf/rules/",
+                     "/.devin/rules/", "/.clinerules/", "/.roo/rules/")
+          for raw in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0"):
+              path = os.fsdecode(raw)
+              if path == "AGENTS.md" or not path:
+                  continue
+              key = "/" + path.casefold()
+              if key.rsplit("/", 1)[-1] in names or any(folder in key for folder in folders):
+                  raise SystemExit(f"Unexpected instruction file {path!r}")
+          index = Path("AGENTS.md")
+          if index.is_symlink() or not index.is_file():
+              raise SystemExit("Expected a regular AGENTS.md")
+          lines = index.read_text(encoding="utf-8").splitlines()
+          if lines[:2] != ["# Project links", ""]:
+              raise SystemExit("Expected a project links heading")
+          seen = set()
+          for line in lines[2:]:
+              match = re.fullmatch(r"- \[([^\]]+)\]\(([^)]+)\)", line)
+              if not match:
+                  raise SystemExit("Expected a single link per line")
+              title, url = match.groups()
+              if title in seen or title not in links or not re.fullmatch(links[title], url):
+                  raise SystemExit("Expected unique links to this repository or organization")
+              seen.add(title)
+          if not {"Projects", "Reviewed examples", "Repository history"} <= seen:
+              raise SystemExit("Missing required project links")
+          PY
