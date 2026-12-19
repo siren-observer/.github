@@ -1,7 +1,9 @@
-# Siren organization profile
+# Project links
 
-- This repository owns Siren's public organization profile, not customer runtime desired state.
-- Use signed commits and pull requests from a task-specific `codex/*` worktree based on current `origin/main`.
-- Siren is the product organization. Re8ch and Atlantic are customers, not product prerequisites.
-- Reuse the scoped customer evidence endpoints from `siren-observer/observability-gitops`; do not infer or hardcode successful installation, reconcile or live reads here.
-- Keep customer identities, credentials, resource mappings, topology and raw telemetry out of public content.
+- [Projects](https://github.com/orgs/siren-observer/projects)
+- [Issues](https://github.com/siren-observer/.github/issues)
+- [Discussions](https://github.com/siren-observer/.github/discussions)
+- [Reviewed examples](https://github.com/siren-observer/.github/pulls?q=is%3Apr+is%3Amerged)
+- [Project context](https://github.com/siren-observer/.github/discussions/14)
+- [Migration](https://github.com/siren-observer/.github/issues/13)
+- [Repository history](https://github.com/siren-observer/.github/commits/main/)
